@@ -1,1 +1,451 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5eee6">
+  <link rel="icon" href="data:,">
+  <title>A Little Love Letter</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #402a2b;
+      --muted: #876c68;
+      --rose: #c9475b;
+      --paper: #fffaf2;
+      --shadow: 0 24px 70px rgb(66 36 36 / 13%);
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    }
 
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100svh;
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 14% 10%, rgb(255 255 255 / 75%), transparent 37%),
+        radial-gradient(ellipse at 88% 87%, rgb(232 177 166 / 20%), transparent 34%),
+        #f5eee6;
+    }
+
+    button { font: inherit; }
+
+    .poster {
+      position: relative;
+      display: grid;
+      min-height: 100svh;
+      place-items: center;
+      overflow: hidden;
+      padding: max(28px, env(safe-area-inset-top)) 22px max(28px, env(safe-area-inset-bottom));
+      isolation: isolate;
+    }
+
+    .poster::before,
+    .poster::after {
+      position: absolute;
+      z-index: -1;
+      width: min(35vw, 440px);
+      aspect-ratio: 1;
+      border: 1px solid rgb(201 71 91 / 14%);
+      border-radius: 50%;
+      content: "";
+      pointer-events: none;
+    }
+
+    .poster::before { top: -20vw; left: -15vw; }
+    .poster::after { right: -20vw; bottom: -24vw; width: min(55vw, 620px); }
+
+    .poster-frame {
+      width: min(100%, 560px);
+      padding: clamp(26px, 6vw, 54px) clamp(20px, 7vw, 64px);
+      border: 1px solid rgb(111 69 63 / 18%);
+      border-radius: 4px;
+      background: rgb(255 250 242 / 83%);
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      color: var(--rose);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(42px, 10vw, 68px);
+      font-weight: 400;
+      letter-spacing: -.055em;
+      line-height: .98;
+    }
+
+    .intro {
+      margin: 19px auto 30px;
+      color: var(--muted);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(16px, 4vw, 19px);
+      font-style: italic;
+      line-height: 1.55;
+    }
+
+    .letter-stage {
+      position: relative;
+      display: grid;
+      min-height: 240px;
+      place-items: center;
+      margin: 4px 0 23px;
+      perspective: 900px;
+    }
+
+    .envelope {
+      position: relative;
+      width: min(100%, 300px);
+      height: 176px;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .envelope:focus-visible {
+      outline: 3px solid var(--rose);
+      outline-offset: 10px;
+      border-radius: 6px;
+    }
+
+    .envelope-back {
+      position: absolute;
+      inset: 0;
+      border-radius: 7px;
+      background: #e8b9ad;
+      box-shadow: 0 14px 28px rgb(84 41 39 / 14%);
+    }
+
+    .letter {
+      position: absolute;
+      z-index: 1;
+      right: 8%;
+      bottom: 8%;
+      left: 8%;
+      display: grid;
+      height: 86%;
+      align-content: center;
+      border: 1px solid #eee1d1;
+      border-radius: 3px;
+      background: var(--paper);
+      transition: transform 650ms cubic-bezier(.2,.75,.25,1), box-shadow 650ms ease;
+    }
+
+    .letter-mark {
+      color: var(--rose);
+      font-size: 31px;
+      line-height: 1;
+    }
+
+    .letter-caption {
+      margin-top: 8px;
+      color: #8b6d66;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 13px;
+      font-style: italic;
+      letter-spacing: .03em;
+    }
+
+    .envelope-flap {
+      position: absolute;
+      z-index: 3;
+      inset: 0 0 auto;
+      height: 58%;
+      border-radius: 7px 7px 0 0;
+      background: #f1c9b9;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top;
+      transition: transform 500ms ease, z-index 0s 250ms;
+    }
+
+    .envelope-front {
+      position: absolute;
+      z-index: 2;
+      inset: 0;
+      border-radius: 0 0 7px 7px;
+      background: #edc2b3;
+      clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
+    }
+
+    .seal {
+      position: absolute;
+      z-index: 4;
+      top: 50%;
+      left: 50%;
+      display: grid;
+      width: 50px;
+      aspect-ratio: 1;
+      place-items: center;
+      border: 1px solid rgb(255 255 255 / 65%);
+      border-radius: 50%;
+      color: white;
+      background: var(--rose);
+      box-shadow: 0 4px 12px rgb(141 49 60 / 24%);
+      font-size: 22px;
+      transform: translate(-50%, -8%);
+      transition: opacity 250ms ease, transform 250ms ease;
+    }
+
+    .letter-message {
+      position: relative;
+      z-index: 5;
+      width: min(100%, 420px);
+      max-height: 0;
+      margin: 0 auto;
+      padding: 0 22px;
+      border: 1px solid #f0dfd1;
+      background: var(--paper);
+      box-shadow: 0 15px 35px rgb(74 43 39 / 16%);
+      opacity: 0;
+      pointer-events: none;
+      overflow: hidden;
+      transform: translateY(10px) scale(.98);
+      transition: max-height 550ms ease, margin 400ms ease, padding 400ms ease, opacity 400ms ease, transform 550ms cubic-bezier(.2,.75,.25,1);
+    }
+
+    .letter-message p {
+      margin: 0 0 12px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .letter-message p:last-child { margin-bottom: 0; }
+
+    .letter-message .signoff {
+      color: var(--rose);
+      font-size: 14px;
+      font-style: italic;
+    }
+
+    .poster.is-open .letter {
+      z-index: 6;
+      box-shadow: 0 18px 38px rgb(74 43 39 / 18%);
+      transform: translateY(-86px) scale(1.04);
+    }
+
+    .poster.is-open .envelope-flap {
+      z-index: 0;
+      transform: rotateX(180deg);
+    }
+
+    .poster.is-open .seal {
+      opacity: 0;
+      transform: translate(-50%, -8%) scale(.6);
+    }
+
+    .poster.is-open .letter-message {
+      max-height: 900px;
+      margin-top: 18px;
+      padding: 21px 22px 18px;
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+      transition-delay: 250ms;
+    }
+
+    .open-button {
+      min-height: 48px;
+      padding: 12px 21px;
+      border: 1px solid var(--rose);
+      border-radius: 999px;
+      color: white;
+      background: var(--rose);
+      box-shadow: 0 6px 14px rgb(201 71 91 / 20%);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: .02em;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background 160ms ease, transform 160ms ease;
+    }
+
+    .open-button:hover { background: #ad3549; }
+    .open-button:active { transform: scale(.97); }
+    .open-button:focus-visible { outline: 3px solid #e8a1a4; outline-offset: 4px; }
+
+    .footer-note {
+      margin: 22px 0 0;
+      color: #9a817a;
+      font-size: 11px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    .video-section {
+      margin-top: 30px;
+      padding-top: 23px;
+      border-top: 1px solid rgb(111 69 63 / 18%);
+      text-align: left;
+    }
+
+    .video-section h2 {
+      margin: 0 0 13px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 21px;
+      font-weight: 400;
+      text-align: center;
+    }
+
+    .video-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      border: 1px solid rgb(111 69 63 / 18%);
+      border-radius: 4px;
+      background: #ead8cf;
+    }
+
+    .video-frame iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .floating-hearts {
+      position: absolute;
+      z-index: 7;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .floating-heart {
+      position: absolute;
+      bottom: 43%;
+      left: 50%;
+      color: var(--rose);
+      font-size: var(--size, 24px);
+      opacity: 0;
+      animation: float-up var(--duration, 1800ms) ease-out forwards;
+      animation-delay: var(--delay, 0ms);
+      will-change: transform, opacity;
+    }
+
+    @keyframes float-up {
+      0% { opacity: 0; transform: translate3d(0, 10px, 0) rotate(0); }
+      15% { opacity: .95; }
+      100% { opacity: 0; transform: translate3d(var(--drift, 0px), -210px, 0) rotate(var(--spin, 24deg)); }
+    }
+
+    @media (max-width: 420px) {
+      .poster-frame { padding-right: 20px; padding-left: 20px; }
+      .letter-stage { min-height: 216px; }
+      .envelope { width: min(100%, 270px); height: 158px; }
+      .poster.is-open .letter { transform: translateY(-76px) scale(1.02); }
+      .footer-note { margin-top: 18px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="poster" id="poster">
+    <section class="poster-frame" aria-labelledby="title">
+      <p class="eyebrow">A little something for you</p>
+      <h1 id="title">For my<br>favorite person</h1>
+      <p class="intro">Some things are better when opened slowly.</p>
+
+      <div class="letter-stage">
+        <div class="floating-hearts" id="floating-hearts" aria-hidden="true"></div>
+        <button class="envelope" id="envelope" type="button" aria-label="Open your love letter" aria-expanded="false">
+          <span class="envelope-back" aria-hidden="true"></span>
+          <span class="letter" aria-hidden="true">
+            <span class="letter-mark">♥</span>
+            <span class="letter-caption">a note from my heart</span>
+          </span>
+          <span class="envelope-flap" aria-hidden="true"></span>
+          <span class="envelope-front" aria-hidden="true"></span>
+          <span class="seal" aria-hidden="true">♥</span>
+        </button>
+        <article class="letter-message" id="message" aria-live="polite" aria-hidden="true">
+          <p>Hi lovie, Happy fourth monthsary po 💕</p>
+          <p>Uhm I just to say na thank you kaayo sa pag understand saako attitude and pasensya po Kay dili ma treat u sigeg nalang kug ingon og bawi Ani kanos ah pa kaha peo Sige lan hehe and pasensya na kaayo this past few days po Kay imbis na maminaw sa kung unsay sala nako nag largo rakog tubag maskin iban imong Gina poin po sorry I'm very sorry</p>
+          <p>I do regret my actions my fault po I swear na maminaw USA bago sabay hehe mao lang po to</p>
+          <p>I love you and I miss you na po lovie and take care po dili napo sig skip ug meals omkay I love you wab you wab you my future wifey don't you worry even you're buy I'm still here waiting for you po and good luck sa binyag ni cj po amping amping always mwaaaa 🥰🥰💋💋</p>
+        </article>
+      </div>
+
+      <button class="open-button" id="open-button" type="button" aria-controls="message">Open your letter</button>
+      <p class="footer-note">Made with love, just for you</p>
+
+      <section class="video-section" aria-labelledby="video-title">
+        <h2 id="video-title">A little video for you</h2>
+        <div class="video-frame">
+          <iframe
+            src="https://www.youtube.com/embed/4tys_2aPvLM?rel=0"
+            title="A little video for you"
+            loading="lazy"
+            allowfullscreen
+            scrolling="no"
+            allow="accelerometer *; clipboard-write *; encrypted-media *; gyroscope *; picture-in-picture *; web-share *;"
+            referrerpolicy="strict-origin">
+          </iframe>
+        </div>
+      </section>
+    </section>
+  </main>
+  <script>
+    const poster = document.querySelector("#poster");
+    const envelope = document.querySelector("#envelope");
+    const openButton = document.querySelector("#open-button");
+    const message = document.querySelector("#message");
+    const hearts = document.querySelector("#floating-hearts");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    function floatHearts() {
+      if (reducedMotion.matches) return;
+
+      hearts.replaceChildren();
+      for (let index = 0; index < 12; index += 1) {
+        const heart = document.createElement("span");
+        heart.className = "floating-heart";
+        heart.textContent = index % 3 === 0 ? "♥" : "♡";
+        heart.style.setProperty("--size", `${16 + Math.random() * 19}px`);
+        heart.style.setProperty("--drift", `${Math.round((Math.random() - 0.5) * 180)}px`);
+        heart.style.setProperty("--spin", `${Math.round((Math.random() - 0.5) * 70)}deg`);
+        heart.style.setProperty("--delay", `${Math.round(Math.random() * 300)}ms`);
+        heart.style.setProperty("--duration", `${1500 + Math.round(Math.random() * 650)}ms`);
+        hearts.append(heart);
+      }
+      window.setTimeout(() => hearts.replaceChildren(), 2600);
+    }
+
+    function setOpen(isOpen) {
+      poster.classList.toggle("is-open", isOpen);
+      envelope.setAttribute("aria-expanded", String(isOpen));
+      envelope.setAttribute("aria-label", isOpen ? "Close your love letter" : "Open your love letter");
+      message.setAttribute("aria-hidden", String(!isOpen));
+      openButton.textContent = isOpen ? "Fold the letter" : "Open your letter";
+      if (isOpen) floatHearts();
+      else hearts.replaceChildren();
+    }
+
+    envelope.addEventListener("click", () => setOpen(!poster.classList.contains("is-open")));
+    openButton.addEventListener("click", () => setOpen(!poster.classList.contains("is-open")));
+  </script>
+</body>
+</html>
